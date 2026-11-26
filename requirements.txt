@@ -1,0 +1,27 @@
+# Requirements — Vision Lab CIFAR-10 Classifier
+#
+# Python 3.13 → TensorFlow 2.21 (stable)
+# Python 3.14 → TensorFlow 2.22.0rc0 (preview wheel; only option for 3.14)
+#
+# Install:
+#   .\.venv\Scripts\pip.exe install -r requirements.txt
+
+# ── Deep-learning framework ──────────────────────────────────────────────
+tensorflow>=2.21,<2.22; python_version < "3.14"
+tensorflow==2.22.0rc0; python_version >= "3.14"
+
+# ── Required TF dependency not always auto-installed cleanly ─────────────
+absl-py>=1.4,<3
+
+# ── Dashboard ────────────────────────────────────────────────────────────
+streamlit>=1.38,<2
+
+# ── Numerics & image handling ────────────────────────────────────────────
+numpy>=1.26,<3
+pillow>=10,<13
+
+# ── Plotting ─────────────────────────────────────────────────────────────
+matplotlib>=3.8,<4
+
+# ── Evaluation (confusion matrix / per-class metrics) ────────────────────
+scikit-learn>=1.4,<2
