@@ -1,4 +1,8 @@
-# Vision Lab — CIFAR-10 Image Classifier
+# MediLens
+
+A comprehensive medical imaging & disease prediction suite.
+
+### Vision Lab — CIFAR-10 Image Classifier
 
 A beginner-friendly image classifier built with **Python**, **TensorFlow/Keras**, and **Streamlit**.  
 Train a compact CNN on CIFAR-10, review its accuracy, then upload any image and see the model's top predictions.

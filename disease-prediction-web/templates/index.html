@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedLens — Symptom Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </div>
+        <span class="brand-name">MedLens</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-tab active" data-tab="checker">Check Symptoms</button>
+        <button class="nav-tab" data-tab="explorer">Conditions</button>
+        <button class="nav-tab" data-tab="about">About &amp; Accuracy</button>
+      </nav>
+
+      <button class="icon-btn" id="theme-toggle" title="Switch Light / Dark mode" aria-label="Switch theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- TAB 1: SIMPLE SYMPTOM CHECKER -->
+    <section id="tab-checker" class="tab-panel active">
+      <div class="narrow-container">
+        <div class="hero-intro">
+          <h1>What symptoms are you having?</h1>
+          <p>Type your symptoms in plain English — like <em>&ldquo;fever, headache, sore throat&rdquo;</em> — or tap common ones below.</p>
+        </div>
+
+        <div class="card main-input-card">
+          <div class="unified-input-row">
+            <div class="input-wrap autocomplete-wrap">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                id="symptom-input"
+                placeholder="Type a symptom or describe several (e.g. fever, chills, throwing up)…"
+                autocomplete="off"
+              />
+              <div class="autocomplete-dropdown" id="autocomplete-dropdown" hidden></div>
+            </div>
+            <button type="button" class="btn btn-soft" id="add-symptom-btn">Add</button>
+          </div>
+
+          <div class="inline-feedback" id="input-feedback" hidden></div>
+
+          <!-- Quick-add common symptoms -->
+          <div class="quick-picks">
+            <span class="quick-label">Common:</span>
+            <div class="quick-pills" id="quick-pills"></div>
+          </div>
+
+          <!-- Added symptoms list -->
+          <div class="added-section" id="added-section" hidden>
+            <div class="added-header">
+              <span>Your symptoms (<strong id="added-count">0</strong>)</span>
+              <button type="button" class="link-btn" id="clear-symptoms-btn">Clear all</button>
+            </div>
+            <div class="selected-chips" id="selected-chips"></div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary btn-lg" id="predict-btn" disabled>
+              Check Possible Conditions
+            </button>
+
+            <details class="advanced-toggle">
+              <summary>Options</summary>
+              <div class="advanced-box">
+                <div class="select-inline">
+                  <label for="model-select">Prediction model:</label>
+                  <select id="model-select">
+                    <option value="random_forest">Random Forest (Recommended)</option>
+                    <option value="logistic_regression">Logistic Regression</option>
+                    <option value="multinomial_nb">Naive Bayes</option>
+                  </select>
+                </div>
+                <button type="button" class="link-btn" id="toggle-browse-btn">Browse all 132 symptoms</button>
+              </div>
+            </details>
+          </div>
+
+          <div class="error-banner" id="predict-error" hidden></div>
+
+          <!-- Optional browse drawer -->
+          <div class="browse-drawer" id="browse-drawer" hidden>
+            <div class="browse-top">
+              <input type="text" id="catalog-filter" placeholder="Filter all 132 symptoms…" autocomplete="off" />
+              <div class="category-pills" id="category-pills"></div>
+            </div>
+            <div class="symptom-grid" id="symptom-list"></div>
+          </div>
+        </div>
+
+        <!-- RESULTS CARD -->
+        <div class="card results-card" id="results-card" hidden>
+          <div class="result-top">
+            <div>
+              <span class="result-label">Most likely match</span>
+              <h2 id="primary-disease-title">—</h2>
+            </div>
+            <div class="result-badges">
+              <span class="pill-badge confidence" id="primary-confidence">—</span>
+              <span class="pill-badge" id="triage-badge">—</span>
+            </div>
+          </div>
+
+          <p class="triage-note" id="triage-note"></p>
+
+          <div class="result-section">
+            <h3>About this condition</h3>
+            <p id="primary-description" class="body-text"></p>
+          </div>
+
+          <div class="result-section">
+            <h3>Recommended care &amp; precautions</h3>
+            <ul class="care-list" id="primary-precautions"></ul>
+          </div>
+
+          <div class="result-section" id="refine-section">
+            <h3>Are you also experiencing any of these? <span class="muted-inline">(tap to add)</span></h3>
+            <div class="refine-chips" id="missing-typical-chips"></div>
+          </div>
+
+          <div class="result-section">
+            <h3>Other possibilities</h3>
+            <div class="diff-list" id="differential-list"></div>
+          </div>
+
+          <div class="result-footer">
+            <span class="mini-disclaimer">Educational tool only — not a medical diagnosis. Please consult a doctor for medical advice.</span>
+            <div class="result-actions">
+              <button type="button" class="btn btn-soft btn-sm" id="export-json-btn">Save JSON</button>
+              <button type="button" class="btn btn-soft btn-sm" id="print-report-btn">Print</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONDITIONS GUIDE -->
+    <section id="tab-explorer" class="tab-panel">
+      <div class="wide-container">
+        <div class="section-intro">
+          <h1>Conditions Guide</h1>
+          <p>Search any of the 41 conditions in our dataset to read symptoms and care steps.</p>
+        </div>
+
+        <div class="explorer-grid">
+          <div class="card explorer-sidebar">
+            <div class="input-wrap">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="disease-search" placeholder="Search condition…" autocomplete="off" />
+            </div>
+            <div class="disease-list" id="disease-list"></div>
+          </div>
+
+          <div class="card explorer-detail" id="disease-detail-panel">
+            <div class="empty-state">Choose a condition on the left to view its description, precautions, and common symptoms.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ABOUT & MODEL ACCURACY -->
+    <section id="tab-about" class="tab-panel">
+      <div class="wide-container">
+        <div class="section-intro">
+          <h1>About &amp; Accuracy</h1>
+          <p>Real dataset provenance, evaluation metrics, and important medical limitations.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="card">
+            <h2>Medical Disclaimer</h2>
+            <p class="body-text">
+              MedLens is an educational machine learning project. A model trained on a public dataset is <strong>not</strong> medically validated and must not be used to diagnose, rule out, or treat any disease. Always consult a qualified healthcare professional.
+            </p>
+          </div>
+          <div class="card">
+            <h2>Real Dataset Source</h2>
+            <p class="body-text">
+              Trained on the <strong>Disease Symptom Description Dataset</strong> (<code>itachi9604</code>) with 41 conditions, 132 symptoms, severity weights (1–7), descriptions, and precautions. No dummy data is used.
+            </p>
+            <p class="links-row">
+              <a href="https://www.kaggle.com/datasets/itachi9604/disease-symptom-description-dataset" target="_blank" rel="noopener noreferrer">Kaggle Dataset</a>
+              <span>·</span>
+              <a href="https://github.com/itachi9604/healthcare-chatbot" target="_blank" rel="noopener noreferrer">Source Repository</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="audit-grid mt-20" id="dataset-audit-cards"></div>
+
+        <div class="card mt-20">
+          <div class="card-header-flex">
+            <div>
+              <h2>Model Performance</h2>
+              <p class="muted">Evaluated on Testing.csv (41 held-out cases) and deduplicated 5-fold CV (304 unique profiles).</p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Evaluation split">
+              <button class="seg-btn active" data-split="test_set">Testing.csv (41)</button>
+              <button class="seg-btn" data-split="dedup_cv">5-Fold CV (304 unique)</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="model-comparison-table">
+              <thead>
+                <tr>
+                  <th>Classifier</th>
+                  <th>Accuracy</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>Errors</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card mt-20">
+          <div class="card-header-flex">
+            <div>
+              <h2>Per-Condition Metrics</h2>
+              <p class="muted">Detailed precision, recall, and F1-score for each of the 41 conditions.</p>
+            </div>
+            <div class="eval-controls">
+              <select id="eval-model-select">
+                <option value="random_forest">Random Forest</option>
+                <option value="logistic_regression">Logistic Regression</option>
+                <option value="multinomial_nb">Naive Bayes</option>
+              </select>
+              <input type="text" id="eval-disease-filter" placeholder="Filter condition…" autocomplete="off" />
+            </div>
+          </div>
+          <div class="table-wrap max-h-table">
+            <table class="data-table" id="per-class-table">
+              <thead>
+                <tr>
+                  <th>Condition</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>Support</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
